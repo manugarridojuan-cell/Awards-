@@ -71,6 +71,9 @@
     }
   }
 
+  // La vista en pantalla, a mano para depurar desde la consola.
+  G.vistaActual = function () { return vista; };
+
   window.addEventListener('hashchange', pintar);
   pintar();
 })();

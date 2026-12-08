@@ -142,6 +142,13 @@
       });
     }
 
+    // Siempre desde el principio, y aprovechando el toque para activar el sonido.
+    function lanzar(modo) {
+      if (G.gala) { G.gala.reiniciar(); }
+      if (G.Sonido) { G.Sonido.desbloquear(); }
+      window.location.hash = modo;
+    }
+
     function empezarGala() {
       var estado = G.votos.leer(), han = {}, faltan;
       estado.validos.forEach(function (v) { han[v.votante] = true; });
@@ -154,8 +161,7 @@
           '). ¿Empezar la gala igualmente con los ' + estado.validos.length + ' que hay?')) {
         return;
       }
-      if (G.Sonido) { G.Sonido.desbloquear(); }
-      window.location.hash = 'gala';
+      lanzar('gala');
     }
 
     function alPulsar(ev) {
@@ -165,10 +171,7 @@
       if (accion === 'anadir') { anadir(); }
       else if (accion === 'copiar-enlace') { copiarEnlace(b); }
       else if (accion === 'gala') { empezarGala(); }
-      else if (accion === 'ensayo') {
-        if (G.Sonido) { G.Sonido.desbloquear(); }
-        window.location.hash = 'ensayo';
-      }
+      else if (accion === 'ensayo') { lanzar('ensayo'); }
     }
 
     raiz.addEventListener('click', alPulsar);
