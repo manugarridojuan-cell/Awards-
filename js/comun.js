@@ -78,6 +78,7 @@
     if (t && t.tagName === 'IMG' && t.hasAttribute('data-foto')) {
       fotos[t.getAttribute('data-foto')] = 'ok';
       t.classList.add('lista');
+      if (t.parentNode) { t.parentNode.classList.add('con-foto'); }
     }
   }, true);
 
@@ -85,9 +86,22 @@
     var t = ev.target;
     if (t && t.tagName === 'IMG' && t.hasAttribute('data-foto')) {
       fotos[t.getAttribute('data-foto')] = 'falla';
-      if (t.parentNode) { t.parentNode.removeChild(t); }
+      if (t.parentNode) { t.parentNode.classList.add('sin-foto'); t.parentNode.removeChild(t); }
     }
   }, true);
+
+  // Pide las imágenes por adelantado (la gala lo hace al arrancar) para que
+  // luego aparezcan al instante y se sepa cuáles faltan.
+  function precargar(rutas) {
+    rutas.forEach(function (ruta) {
+      var im;
+      if (!ruta || fotos[ruta]) { return; }
+      im = new Image();
+      im.onload = function () { fotos[ruta] = 'ok'; };
+      im.onerror = function () { fotos[ruta] = 'falla'; };
+      im.src = ruta;
+    });
+  }
 
   function imgHTML(ruta, alt) {
     if (!ruta || fotos[ruta] === 'falla') { return ''; }
@@ -106,8 +120,9 @@
 
   // Recuadro de una opción con imagen (Foto del año).
   function fotoOpcion(opcion) {
-    return '<span class="foto-op"><span class="foto-op-pend">Foto pendiente</span>' +
-      imgHTML(opcion.imagen, opcion.texto) + '</span>';
+    var img = imgHTML(opcion.imagen, opcion.texto);
+    var estado = img ? (fotos[opcion.imagen] === 'ok' ? ' con-foto' : '') : ' sin-foto';
+    return '<span class="foto-op' + estado + '"><span class="foto-op-pend">Foto pendiente</span>' + img + '</span>';
   }
 
   function emblema() {
@@ -159,6 +174,7 @@
     copiar: copiar,
     medallon: medallon,
     fotoOpcion: fotoOpcion,
+    precargar: precargar,
     emblema: emblema,
     tituloGala: tituloGala,
     plural: plural
