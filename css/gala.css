@@ -725,7 +725,7 @@ html[data-vista="gala"] body {
 .med-pos { flex: none; font-family: var(--serif); color: var(--oro); text-align: center; }
 .med-nombre { flex: 1; min-width: 0; font-family: var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .med-medallas { flex: none; display: flex; align-items: center; }
-.mm { display: flex; align-items: center; font-family: var(--rotulo); font-weight: 500; color: var(--crema); }
+.mm { display: flex; align-items: center; font-family: var(--rotulo); font-weight: 500; color: var(--crema); font-variant-numeric: tabular-nums; }
 .mm i { display: block; border-radius: 50%; flex: none; }
 .mm--oro i    { background: radial-gradient(circle at 35% 30%, #fff3bd, #d4af37 55%, #8f6f1c); }
 .mm--plata i  { background: radial-gradient(circle at 35% 30%, #ffffff, #c3c9d2 55%, #7d838d); }
