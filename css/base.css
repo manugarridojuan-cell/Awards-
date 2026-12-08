@@ -1,8 +1,32 @@
 /* ==========================================================================
    BASE: variables, tipografía y piezas compartidas por las tres vistas.
-   Sin fuentes externas: se usan las que trae el sistema (en iOS y macOS,
-   Didot para los títulos y Avenir Next / Futura para el resto).
+   Fuentes alojadas en el propio proyecto (carpeta fuentes/, licencia OFL):
+   Bodoni Moda para los títulos (con tamaño óptico: el trazo fino engorda
+   en letra pequeña) y Jost para rótulos y textos. Si no cargan, se usan
+   las del sistema (Didot y Avenir Next / Futura en iOS y macOS).
    ========================================================================== */
+
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fuentes/bodoni-moda.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fuentes/bodoni-moda-cursiva.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Jost";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fuentes/jost.woff2") format("woff2");
+}
 
 :root {
   --negro: #050505;
@@ -24,9 +48,9 @@
 
   --degradado-oro: linear-gradient(135deg, #a67c1c 0%, #e2bf55 28%, #fff1b3 50%, #d9b343 72%, #9a7320 100%);
 
-  --serif: "Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", "Baskerville", "Georgia", "Times New Roman", serif;
-  --sans: "Avenir Next", "Avenir", "Segoe UI", "Helvetica Neue", "Roboto", Arial, sans-serif;
-  --rotulo: "Futura", "Avenir Next", "Century Gothic", "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  --serif: "Bodoni Moda", "Didot", "Bodoni 72", "Bodoni MT", "Baskerville", "Georgia", "Times New Roman", serif;
+  --sans: "Jost", "Avenir Next", "Avenir", "Segoe UI", "Helvetica Neue", "Roboto", Arial, sans-serif;
+  --rotulo: "Jost", "Futura", "Avenir Next", "Century Gothic", "Trebuchet MS", "Segoe UI", Arial, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
