@@ -96,6 +96,7 @@
         momentos: function (c) {
           return [[0, function (a) {
             c.luz('oscuro');
+            c.telon('cerrado', a);
             if (a) { Anim.desde(c.qa('.a'), { opacity: 0, y: 26 }, { dur: 1, escalon: 0.16 }); }
           }]];
         }
@@ -113,6 +114,7 @@
         return [
           [0, function (a) {
             c.luz('normal');
+            c.telon('abrir', a);
             ver(c.q('.ap-emblema'));
             if (a) {
               Sonido.apertura();
@@ -131,6 +133,7 @@
             ver(c.q('.ap-linea')); ver(c.q('.ap-lema'));
             if (a) {
               c.destello();
+              c.oro();
               Anim.desde(c.q('.ap-linea'), { escalaX: 0, opacity: 0 }, { dur: 1.1, ease: 'fuerte' });
               Anim.desde(c.q('.ap-lema'), { opacity: 0, y: 26 }, { dur: 1.1, retraso: 0.25 });
             }
@@ -336,6 +339,7 @@
         c.luz('climax');
         if (a) {
           c.destello();
+          c.oro();
           animarBloque(el, true);
           if (final) {
             Confeti.lanzar({ canones: 150, lluvia: 9000, ritmo: 3 });
@@ -465,7 +469,7 @@
                 if (a) {
                   Sonido.medalla(idx + 1);
                   Anim.desde(fs[idx], { opacity: 0, x: -80, escala: 0.9 }, { dur: 0.8, ease: 'rebote' });
-                  if (idx === 0) { c.destello(); Confeti.lanzar({ canones: 70, lluvia: 1200, ritmo: 2 }); Sonido.aplauso(5, 0.4); }
+                  if (idx === 0) { c.destello(); c.oro(); Confeti.lanzar({ canones: 70, lluvia: 1200, ritmo: 2 }); Sonido.aplauso(5, 0.4); }
                 }
               }]);
             });
@@ -502,6 +506,7 @@
           return [
             [0, function (a) {
               c.luz('climax');
+              c.telon('cerrar', a);
               ver(c.q('.cierre-emblema')); ver(c.q('.cierre-kicker'));
               if (a) {
                 Sonido.cierre();
@@ -553,7 +558,7 @@
   function crear(raiz, modo) {
     var cfg = G.config, ensayo = modo === 'ensayo';
     var sesion = U.almacen.leer(CLAVE_SESION), retomar = false, semilla, votos, escenas, plano = [];
-    var gala, capa, barra, elDestello, elBarrido, btnSonido;
+    var gala, capa, barra, elDestello, elBarrido, btnSonido, esceno;
     var k = -1, elEscena = null, ctx = null, cola = [], protegido = false, ultimoToque = 0;
     var relojes = [], relojRaton = 0, bloqueoPantalla = null, vivo = true;
 
@@ -617,6 +622,8 @@
     elDestello = gala.querySelector('.gala-destello');
     elBarrido = gala.querySelector('.gala-barrido');
     btnSonido = gala.querySelector('[data-mando="sonido"]');
+    // Fondo con material real (fotos y vídeo): js/escenografia.js. Sin él, la gala sigue igual.
+    esceno = G.Escenografia ? G.Escenografia.montar(gala) : null;
 
     (function sembrarPolvo() {
       var polvo = gala.querySelector('.gala-polvo'), html = '', i, t;
@@ -688,13 +695,18 @@
         qa: function (s) { return el.querySelectorAll(s); },
         luz: function (m) { gala.setAttribute('data-luz', m); },
         destello: function () { if (!Anim.reducido()) { repetir(elDestello); } },
-        barrido: function () { if (!Anim.reducido()) { repetir(elBarrido); } }
+        barrido: function () { if (!Anim.reducido()) { repetir(elBarrido); } },
+        telon: function (accion, a) { if (esceno) { esceno.telon(accion, a); } },
+        oro: function () { if (esceno && !Anim.reducido()) { esceno.oro(); } }
       };
     }
 
     function montar(e, conSalida) {
       var es = escenas[e], el = document.createElement('div'), viejo = elEscena;
+      var tipo = es.clase.split(' ')[0].replace('escena--', '');
       el.className = 'escena ' + es.clase;
+      gala.setAttribute('data-escena', tipo + (/\bes-final\b/.test(es.clase) ? ' final' : ''));
+      if (esceno) { esceno.escena(tipo); }
       el.innerHTML = es.html;
       if (viejo) {
         if (conSalida && !Anim.reducido()) {
@@ -798,6 +810,7 @@
     function alPulsar(ev) {
       var mando = ev.target.closest ? ev.target.closest('[data-mando]') : null, tipo;
       Sonido.desbloquear();
+      if (esceno) { esceno.tocar(); }
       if (!mando) { siguiente(); return; }
       tipo = mando.getAttribute('data-mando');
       mando.blur();
@@ -811,9 +824,9 @@
       var tecla = ev.key;
       if (ev.repeat || ev.altKey || ev.ctrlKey || ev.metaKey) { return; }
       if (tecla === 'ArrowRight' || tecla === ' ' || tecla === 'Spacebar' || tecla === 'Enter' || tecla === 'PageDown') {
-        ev.preventDefault(); Sonido.desbloquear(); siguiente();
+        ev.preventDefault(); Sonido.desbloquear(); if (esceno) { esceno.tocar(); } siguiente();
       } else if (tecla === 'ArrowLeft' || tecla === 'PageUp' || tecla === 'Backspace') {
-        ev.preventDefault(); Sonido.desbloquear(); anterior();
+        ev.preventDefault(); Sonido.desbloquear(); if (esceno) { esceno.tocar(); } anterior();
       } else if (tecla === 'f' || tecla === 'F') {
         pantallaCompleta();
       } else if (tecla === 'm' || tecla === 'M') {
@@ -855,6 +868,7 @@
         Anim.terminar();
         Sonido.cortar(0.15);
         Confeti.parar();
+        if (esceno) { esceno.destruir(); }
         gala.removeEventListener('click', alPulsar);
         gala.removeEventListener('mousemove', alMoverRaton);
         document.removeEventListener('keydown', alTeclear);
