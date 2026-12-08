@@ -216,6 +216,8 @@ Mandos:
 index.html        La página (única) que carga todo
 config.js         TODO el contenido editable: personas, claves, premios, textos
 fotos/            Fotos de las personas y de «Foto del año»
+fuentes/          Tipografías Bodoni Moda y Jost (licencia OFL)
+medios/           Escenografía de la gala: escenario, telón, trofeo, vídeos…
 css/base.css      Colores, tipografías, medallones y botones
 css/movil.css     Papeleta y sala de control
 css/gala.css      La gala
@@ -226,6 +228,7 @@ js/control.js     Vista de la sala de control
 js/anim.js        Animación: GSAP si carga y, si no, la nativa del navegador
 js/sonido.js      Fanfarrias, redobles y aplausos sintetizados (Web Audio)
 js/confeti.js     Confeti
+js/escenografia.js  Escenario, telón y vídeos de fondo de la gala
 js/gala.js        Guion y reproductor de la gala
 js/app.js         Arranque: decide la vista según lo que va detrás del #
 tests/verificar.js  Comprobación automática del núcleo
@@ -236,7 +239,39 @@ La única pieza externa es GSAP, que se carga desde un CDN solo en la gala. Si
 no llega (sin conexión, por ejemplo), la gala funciona igual con las
 animaciones del propio navegador.
 
-## 6. Verificación
+## 6. Escenografía y créditos
+
+La gala se monta sobre un escenario de verdad: un proscenio dorado con telón
+de terciopelo que se abre al empezar y se cierra al final, humo y polvo de oro
+en movimiento, trofeo, sobres con sello de lacre y medallas. La papeleta y la
+sala de control llevan un fondo de terciopelo con focos.
+
+- La papeleta y la sala de control **no descargan** los vídeos ni las imágenes
+  de la gala: solo su fondo (unos 250 KB).
+- La gala descarga entre 20 y 30 MB la primera vez (los vídeos). Ábrela un rato
+  antes con la misma conexión y quedará lista.
+- En pantallas grandes (tele 4K o un portátil conectado a una) los vídeos de
+  ambiente y de polvo de oro van en 4K; en el iPhone, en 1080p.
+- Si el iPhone tiene activado **Ajustes → Accesibilidad → Movimiento → Reducir
+  movimiento**, la gala va sin vídeos, con el escenario quieto. Funciona igual.
+- Si un vídeo no carga, el telón se abre y se cierra con un fundido.
+
+Origen de cada recurso, con su resolución real (no hay nada reescalado):
+
+| Archivos de `medios/` | Origen | Resolución |
+| --- | --- | --- |
+| `escenario.jpg`, `telon.jpg`, `escenario-suave.jpg` | Generados con IA en Runway | 2720 × 1530 |
+| `trofeo.webp`, `sello.webp`, `medalla-*.webp`, `esquina.webp`, `divisor.webp`, `oro-cepillado.jpg`, `destello.jpg` | Generados con IA en Runway, recortados y reducidos a su tamaño de uso | Hasta 2400 px |
+| `telon-apertura-1080.mp4`, `telon-cierre-1080.mp4` | Vídeo generado con IA en Runway | 1920 × 1080 |
+| `ambiente-2160.mp4`, `ambiente-1080.mp4` | Pexels, vídeos 2297636 (humo) y 11945977 (polvo de oro), licencia Pexels | 3840 × 2160 y 1080p |
+| `oro-2160.mp4`, `oro-1080.mp4` | Pexels, vídeo 5561389 (polvo de oro), licencia Pexels | 3840 × 2160 y 1080p |
+| `terciopelo.jpg`, `focos.jpg` | Generados con IA en Canva | 1672 × 941 y 1920 × 1080 |
+
+La licencia de Pexels permite usar los vídeos gratis, también modificados, sin
+atribución obligatoria. Las tipografías Bodoni Moda y Jost son de Google Fonts
+con licencia SIL Open Font License (OFL), alojadas en `fuentes/`.
+
+## 7. Verificación
 
 `tests/verificar.js` comprueba la lógica sin navegador. No hace falta para usar
 la web; es para quien tenga un ordenador con Node:
