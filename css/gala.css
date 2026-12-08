@@ -202,6 +202,9 @@ html[data-vista="gala"] body {
   background:
     url("../medios/destello.jpg") 50% 50% / 170% 34% no-repeat,
     radial-gradient(circle at 50% 50%, rgba(255, 240, 200, .7), rgba(255, 214, 120, .26) 30%, rgba(255, 214, 120, 0) 64%);
+  /* La foto del destello (fondo negro) se suma al halo en vez de taparlo:
+     sin esto, su rectángulo se ve como una franja oscura. */
+  background-blend-mode: screen;
   mix-blend-mode: screen;
   opacity: 0;
   z-index: 12;
