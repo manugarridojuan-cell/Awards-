@@ -118,7 +118,7 @@
             ver(c.q('.ap-emblema'));
             if (a) {
               Sonido.apertura();
-              Anim.desde(c.q('.ap-emblema'), { opacity: 0, escala: 0.2, giro: -150 }, { dur: 1.7, ease: 'fuerte' });
+              Anim.desde(c.q('.ap-emblema'), { opacity: 0, escala: 0.62, y: 70 }, { dur: 1.7, ease: 'fuerte' });
             }
           }],
           [1800, function (a) {
@@ -201,7 +201,7 @@
                 c.barrido();
                 if (cat.final) { Sonido.tituloFinal(); } else { Sonido.titulo(); }
                 Anim.desde(c.q('.tit-num'), { opacity: 0 }, { dur: 1.8 });
-                Anim.desde(c.q('.tit-emblema'), { opacity: 0, escala: 0.3, giro: -120 }, { dur: 1.3, ease: 'fuerte' });
+                Anim.desde(c.q('.tit-emblema'), { opacity: 0, escala: 0.62, y: 50 }, { dur: 1.3, ease: 'fuerte' });
                 Anim.desde(c.q('.tit-kicker'), { opacity: 0, x: 40 * lado }, { dur: 0.7 });
               }
             }],
@@ -303,7 +303,7 @@
     function animarBloque(el, grande) {
       var votos = el.querySelector('.puesto-votos b');
       Anim.desde(el.querySelector('.puesto-etq'), { opacity: 0, y: -16 }, { dur: 0.5 });
-      Anim.desde(el.querySelector('.ganador-trofeo'), { opacity: 0, escala: 0.2, giro: -180 }, { dur: 1.2, ease: 'fuerte' });
+      Anim.desde(el.querySelector('.ganador-trofeo'), { opacity: 0, escala: 0.62, y: 50 }, { dur: 1.2, ease: 'fuerte' });
       Anim.desde(el.querySelectorAll('.gc'), { opacity: 0, escala: grande ? 0.3 : 0.55, y: 34 },
         { dur: grande ? 1.1 : 0.8, ease: grande ? 'elastico' : 'rebote', escalon: 0.14 });
       Anim.desde(el.querySelector('.puesto-votos'), { opacity: 0, y: 16 }, { dur: 0.6, retraso: grande ? 0.7 : 0.45 });
@@ -510,7 +510,7 @@
               ver(c.q('.cierre-emblema')); ver(c.q('.cierre-kicker'));
               if (a) {
                 Sonido.cierre();
-                Anim.desde(c.q('.cierre-emblema'), { opacity: 0, escala: 0.2, giro: 150 }, { dur: 1.6, ease: 'fuerte' });
+                Anim.desde(c.q('.cierre-emblema'), { opacity: 0, escala: 0.62, y: 70 }, { dur: 1.6, ease: 'fuerte' });
                 Anim.desde(c.q('.cierre-kicker'), { opacity: 0, y: -16 }, { dur: 0.8, retraso: 0.5 });
               }
             }],
