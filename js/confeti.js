@@ -6,7 +6,15 @@
   'use strict';
 
   var G = window.Gala = window.Gala || {};
-  var COLORES = ['#d4af37', '#f4dd8c', '#fff6d2', '#b8892a', '#e8c766', '#ffffff', '#c9a227'];
+  // Láminas de metal: cada color tiene su cara en sombra, su cara normal y su brillo.
+  var TONOS = [
+    ['#6e5010', '#c9a227', '#fff0b8'],
+    ['#7d5f16', '#e2bf55', '#fff7da'],
+    ['#5f4a1c', '#b8892a', '#f4dd8c'],
+    ['#8d7f5f', '#e9dcb8', '#fffaf0'],
+    ['#4a1f22', '#7a2a30', '#c9727a']
+  ];
+  var PESOS = [0, 0, 0, 1, 1, 1, 2, 2, 3, 4];   // sobre todo oro; algo de marfil y un toque burdeos
   var MAX = 520;
 
   var lienzo = null, c2d = null, piezas = [], raf = 0;
@@ -36,11 +44,11 @@
   function pieza(x, y, vx, vy) {
     return {
       x: x, y: y, vx: vx, vy: vy,
-      w: (7 + Math.random() * 9) * escala,
-      h: (11 + Math.random() * 13) * escala,
+      w: (5 + Math.random() * 6) * escala,
+      h: (10 + Math.random() * 12) * escala,
       rot: Math.random() * 6.283, vr: (Math.random() - 0.5) * 0.28,
       fase: Math.random() * 6.283, vf: 0.08 + Math.random() * 0.18,
-      color: COLORES[Math.floor(Math.random() * COLORES.length)],
+      tono: TONOS[PESOS[Math.floor(Math.random() * PESOS.length)]],
       redonda: Math.random() < 0.22
     };
   }
@@ -71,8 +79,9 @@
       c2d.translate(p.x, p.y);
       c2d.rotate(p.rot);
       c2d.scale(1, cx);
-      c2d.globalAlpha = 0.55 + 0.45 * Math.abs(cx);
-      c2d.fillStyle = p.color;
+      // Al girar, la lámina pasa de la sombra al brillo, como el metal.
+      c2d.globalAlpha = 0.94;
+      c2d.fillStyle = Math.abs(cx) > 0.86 ? p.tono[2] : (Math.abs(cx) > 0.36 ? p.tono[1] : p.tono[0]);
       if (p.redonda) { c2d.beginPath(); c2d.arc(0, 0, p.w * 0.5, 0, 6.283); c2d.fill(); }
       else { c2d.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
       c2d.restore();
