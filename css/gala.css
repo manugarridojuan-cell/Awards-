@@ -239,6 +239,208 @@ html[data-vista="gala"] body {
 
 .gala-confeti { z-index: 13; }
 
+/* ---------- Transiciones entre escenas (js/gala.js, TRANSICIONES) ----------
+   Paneles negros de corte recto con filetes de oro en el borde. Cada parte de
+   la gala tiene la suya; las duraciones coinciden con las de la tabla. */
+.gala-cortinilla {
+  --hilo: max(1px, calc(var(--u) * 2));
+  --hilo-v: linear-gradient(180deg, rgba(226, 200, 140, 0) 0%, rgba(226, 200, 140, .85) 24%, #f6e6b8 50%, rgba(226, 200, 140, .85) 76%, rgba(226, 200, 140, 0) 100%);
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10;
+}
+.gala-cortinilla i { position: absolute; display: block; }
+.gala-cortinilla .cp {
+  background: linear-gradient(180deg, #0c0a07 0%, #040302 100%);
+  box-shadow: 0 0 calc(var(--u) * 60) rgba(0, 0, 0, .65);
+}
+.gala-cortinilla .cp::before, .gala-cortinilla .cp::after { content: ''; position: absolute; }
+.gala-cortinilla .cf { filter: drop-shadow(0 0 calc(var(--u) * 12) rgba(244, 221, 140, .55)); }
+.gala-cortinilla .cf-h {
+  left: 0; top: 50%;
+  width: 100%; height: var(--hilo);
+  margin-top: calc(var(--hilo) / -2);
+  background: var(--filete);
+}
+.gala-cortinilla .cf-v {
+  left: 50%; top: 0;
+  width: var(--hilo); height: 100%;
+  margin-left: calc(var(--hilo) / -2);
+  background: var(--hilo-v);
+}
+/* Bordes de oro de los paneles. */
+.cc-rendija .cp-n::after { left: 0; right: 0; bottom: 0; height: var(--hilo); background: var(--filete); opacity: .6; }
+.cc-rendija .cp-s::before { left: 0; right: 0; top: 0; height: var(--hilo); background: var(--filete); opacity: .6; }
+.cc-final .cp-o::after { top: 0; bottom: 0; right: 0; width: var(--hilo); background: var(--hilo-v); opacity: .6; }
+.cc-final .cp-e::before { top: 0; bottom: 0; left: 0; width: var(--hilo); background: var(--hilo-v); opacity: .6; }
+.cp-x::before, .cp-x::after { top: 0; bottom: 0; width: var(--hilo); background: var(--hilo-v); }
+.cp-x::before { left: 0; }
+.cp-x::after { right: 0; }
+.cp-col::before, .cp-col::after { left: 0; right: 0; height: var(--hilo); background: rgba(226, 200, 140, .7); }
+.cp-col::before { top: 0; }
+.cp-col::after { bottom: 0; }
+.cp-fila::before, .cp-fila::after { top: 0; bottom: 0; width: var(--hilo); background: rgba(226, 200, 140, .7); }
+.cp-fila::before { left: 0; }
+.cp-fila::after { right: 0; }
+
+/* Títulos, composición centrada: dos paneles se cierran en una rendija de
+   luz y se abren de arriba abajo. */
+.cc-rendija .cp-n { left: 0; top: 0; width: 100%; height: 50.2%; animation: cc-arriba 1.25s both; }
+.cc-rendija .cp-s { left: 0; bottom: 0; width: 100%; height: 50.2%; animation: cc-abajo 1.25s both; }
+.cc-rendija .cf-h { animation: cc-rendija-hilo 1.25s both; }
+@keyframes cc-arriba {
+  0%   { transform: translateY(-101%); animation-timing-function: cubic-bezier(.55, 0, .85, .4); }
+  30%  { transform: translateY(0); }
+  40%  { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  100% { transform: translateY(-101%); }
+}
+@keyframes cc-abajo {
+  0%   { transform: translateY(101%); animation-timing-function: cubic-bezier(.55, 0, .85, .4); }
+  30%  { transform: translateY(0); }
+  40%  { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  100% { transform: translateY(101%); }
+}
+@keyframes cc-rendija-hilo {
+  0%, 24% { transform: scaleX(0); opacity: 1; animation-timing-function: cubic-bezier(.3, .7, .3, 1); }
+  42%  { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1.06); opacity: 0; }
+}
+
+/* Títulos alineados a un lado: un panel cruza la pantalla en ese sentido. */
+.cc-barrido .cp-x, .cc-barrido-inv .cp-x { left: 0; top: 0; width: 100%; height: 100%; }
+.cc-barrido .cp-x { animation: cc-barrido 1.15s both; }
+.cc-barrido-inv .cp-x { animation: cc-barrido-inv 1.15s both; }
+@keyframes cc-barrido {
+  0%   { transform: translateX(-101%); animation-timing-function: cubic-bezier(.6, 0, .85, .45); }
+  36.5% { transform: translateX(0); }
+  42%  { transform: translateX(0); animation-timing-function: cubic-bezier(.15, .6, .25, 1); }
+  100% { transform: translateX(101%); }
+}
+@keyframes cc-barrido-inv {
+  0%   { transform: translateX(101%); animation-timing-function: cubic-bezier(.6, 0, .85, .45); }
+  36.5% { transform: translateX(0); }
+  42%  { transform: translateX(0); animation-timing-function: cubic-bezier(.15, .6, .25, 1); }
+  100% { transform: translateX(-101%); }
+}
+
+/* El premio final: dos hojas se cierran, se enciende un filete vertical en
+   negro y las hojas se abren despacio, como un telón. */
+.cc-final .cp-o { left: 0; top: 0; width: 50.2%; height: 100%; animation: cc-izquierda 2.3s both; }
+.cc-final .cp-e { right: 0; top: 0; width: 50.2%; height: 100%; animation: cc-derecha 2.3s both; }
+.cc-final .cf-v { animation: cc-final-hilo 2.3s both; }
+@keyframes cc-izquierda {
+  0%   { transform: translateX(-101%); animation-timing-function: cubic-bezier(.6, 0, .4, 1); }
+  22.6% { transform: translateX(0); }
+  52%  { transform: translateX(0); animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  100% { transform: translateX(-101%); }
+}
+@keyframes cc-derecha {
+  0%   { transform: translateX(101%); animation-timing-function: cubic-bezier(.6, 0, .4, 1); }
+  22.6% { transform: translateX(0); }
+  52%  { transform: translateX(0); animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  100% { transform: translateX(101%); }
+}
+@keyframes cc-final-hilo {
+  0%, 25% { transform: scaleY(0); opacity: 1; animation-timing-function: cubic-bezier(.3, .7, .3, 1); }
+  46%  { transform: scaleY(1); opacity: 1; }
+  54%  { transform: scaleY(1); opacity: 1; }
+  82%  { transform: scaleY(1.08); opacity: 0; }
+  100% { transform: scaleY(1.08); opacity: 0; }
+}
+
+/* El podio: la escena se cierra en un rectángulo con filete y se abre desde el centro. */
+.cc-marco .cp-n { left: 0; top: 0; width: 100%; height: 50.2%; animation: cc-arriba-m 1.3s both; }
+.cc-marco .cp-s { left: 0; bottom: 0; width: 100%; height: 50.2%; animation: cc-abajo-m 1.3s both; }
+.cc-marco .cp-o { left: 0; top: 0; width: 50.2%; height: 100%; animation: cc-izquierda-m 1.3s both; }
+.cc-marco .cp-e { right: 0; top: 0; width: 50.2%; height: 100%; animation: cc-derecha-m 1.3s both; }
+.cc-marco .cf-marco {
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  box-sizing: border-box;
+  border: var(--hilo) solid rgba(226, 200, 140, .85);
+  filter: none;
+  animation: cc-marco-filete 1.3s both;
+}
+@keyframes cc-arriba-m {
+  0%   { transform: translateY(-101%); animation-timing-function: cubic-bezier(.55, 0, .85, .4); }
+  32%  { transform: translateY(0); }
+  40%  { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  100% { transform: translateY(-101%); }
+}
+@keyframes cc-abajo-m {
+  0%   { transform: translateY(101%); animation-timing-function: cubic-bezier(.55, 0, .85, .4); }
+  32%  { transform: translateY(0); }
+  40%  { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  100% { transform: translateY(101%); }
+}
+@keyframes cc-izquierda-m {
+  0%   { transform: translateX(-101%); animation-timing-function: cubic-bezier(.55, 0, .85, .4); }
+  32%  { transform: translateX(0); }
+  40%  { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  100% { transform: translateX(-101%); }
+}
+@keyframes cc-derecha-m {
+  0%   { transform: translateX(101%); animation-timing-function: cubic-bezier(.55, 0, .85, .4); }
+  32%  { transform: translateX(0); }
+  40%  { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  100% { transform: translateX(101%); }
+}
+@keyframes cc-marco-filete {
+  0%   { transform: scale(1); opacity: .9; animation-timing-function: cubic-bezier(.55, 0, .85, .4); }
+  32%  { transform: scale(0); opacity: 1; }
+  40%  { transform: scale(0); opacity: 1; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+/* Los candidatos del premio final: listones verticales que caen uno tras otro. */
+.cc-columnas .cp-col {
+  left: calc(var(--i) * 12.5%); top: 0;
+  width: 12.6%; height: 100%;
+  box-shadow: none;
+  animation: cc-columna 1.1s both;
+}
+@keyframes cc-columna {
+  0%   { transform: translateY(-101%); animation-timing-function: cubic-bezier(.55, 0, .85, .4); }
+  27%  { transform: translateY(0); }
+  45%  { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  100% { transform: translateY(101%); }
+}
+
+/* El medallero: filas que pasan como en un marcador. */
+.cc-filas .cp-fila {
+  left: 0; top: calc(var(--i) * 16.6667%);
+  width: 100%; height: 16.8%;
+  box-shadow: none;
+  animation: cc-fila 1.15s both;
+}
+@keyframes cc-fila {
+  0%   { transform: translateX(101%); animation-timing-function: cubic-bezier(.55, 0, .85, .4); }
+  26%  { transform: translateX(0); }
+  44%  { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  100% { transform: translateX(-101%); }
+}
+
+/* El cierre: fundido a negro con un filete que se recoge, y el telón. */
+.cc-cierre .cp-velo { left: 0; top: 0; width: 100%; height: 100%; box-shadow: none; background: #040302; animation: cc-velo 1.5s both; }
+.cc-cierre .cf-h { animation: cc-cierre-hilo 1.5s both; }
+@keyframes cc-velo {
+  0%   { opacity: 0; animation-timing-function: ease-in; }
+  30%  { opacity: 1; }
+  45%  { opacity: 1; animation-timing-function: ease-out; }
+  100% { opacity: 0; }
+}
+@keyframes cc-cierre-hilo {
+  0%   { transform: scaleX(0); opacity: 1; animation-timing-function: cubic-bezier(.3, .7, .3, 1); }
+  30%  { transform: scaleX(1); opacity: 1; }
+  45%  { transform: scaleX(1); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, .4, 1); }
+  85%  { transform: scaleX(0); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+.escena.entrando { opacity: 0; }
+
 /* ---------- Escenario ----------------------------------------------------- */
 
 .escenario {
@@ -1088,6 +1290,7 @@ html[data-vista="gala"] body {
   .gala-polvo { display: none; }
   .gala-destello.activo, .gala-barrido.activo { animation: none; }
   .escena.saliendo { transition: none; }
+  .gala-cortinilla { display: none; }
   .sobre-solapa, .sobre-carta, .sobre-sello, .gala-progreso i { transition: none; }
   .fx-plano, .fx-sombra, .fx-cortina { transition: none; }
   .fx-video { display: none; }

@@ -553,12 +553,48 @@
     return escenas;
   }
 
+  /* ---------- Transiciones entre escenas ------------------------------------
+     Cada parte de la gala entra a su manera, con paneles negros de corte recto
+     y filetes de oro (css/gala.css, «Transiciones»). Tiempos en ms: a los
+     «tapa» la escena vieja ya está tapada y se cambia por la nueva; a los
+     «entra» empieza su contenido; a los «fin» se retira la capa. */
+  var TRANSICIONES = {
+    rendija:       { tapa: 440, entra: 520, fin: 1250, piezas: '<i class="cp cp-n"></i><i class="cp cp-s"></i><i class="cf cf-h"></i>' },
+    barrido:       { tapa: 480, entra: 560, fin: 1150, piezas: '<i class="cp cp-x"></i>' },
+    'barrido-inv': { tapa: 480, entra: 560, fin: 1150, piezas: '<i class="cp cp-x"></i>' },
+    final:         { tapa: 600, entra: 1350, fin: 2300, piezas: '<i class="cp cp-o"></i><i class="cp cp-e"></i><i class="cf cf-v"></i>' },
+    marco:         { tapa: 480, entra: 560, fin: 1300, piezas: '<i class="cp cp-n"></i><i class="cp cp-s"></i><i class="cp cp-o"></i><i class="cp cp-e"></i><i class="cf cf-marco"></i>' },
+    columnas:      { tapa: 560, entra: 640, fin: 1350, piezas: listones('cp-col', 8, 30) },
+    filas:         { tapa: 560, entra: 640, fin: 1400, piezas: listones('cp-fila', 6, 35) },
+    cierre:        { tapa: 510, entra: 510, fin: 1500, piezas: '<i class="cp cp-velo"></i><i class="cf cf-h"></i>' }
+  };
+  // n listones que entran uno tras otro, con «paso» ms entre cada uno.
+  function listones(clase, n, paso) {
+    var html = '', i;
+    for (i = 0; i < n; i++) { html += '<i class="cp ' + clase + '" style="--i:' + i + ';animation-delay:' + (i * paso) + 'ms"></i>'; }
+    return html;
+  }
+  // El telón y la apertura no llevan: ahí la transición es el propio telón.
+  function transicionDe(es) {
+    var c = es.clase;
+    if (/\bescena--titulo\b/.test(c)) {
+      if (/\bes-final\b/.test(c)) { return 'final'; }
+      return /\bcomp-b\b/.test(c) ? 'barrido' : (/\bcomp-c\b/.test(c) ? 'barrido-inv' : 'rendija');
+    }
+    if (/\bescena--candidatos\b/.test(c)) { return 'columnas'; }
+    if (/\bescena--podio\b/.test(c)) { return 'marco'; }
+    if (/\bescena--medallero\b/.test(c)) { return 'filas'; }
+    if (/\bescena--cierre\b/.test(c)) { return 'cierre'; }
+    return '';
+  }
+
   /* ---------- La gala en marcha -------------------------------------------- */
 
   function crear(raiz, modo) {
     var cfg = G.config, ensayo = modo === 'ensayo';
     var sesion = U.almacen.leer(CLAVE_SESION), retomar = false, semilla, votos, escenas, plano = [];
-    var gala, capa, barra, elDestello, elBarrido, btnSonido, esceno;
+    var gala, capa, barra, elDestello, elBarrido, elCortinilla, btnSonido, esceno;
+    var relojTapa = 0, relojCortinilla = 0, cambioPendiente = null;
     var k = -1, elEscena = null, ctx = null, cola = [], protegido = false, ultimoToque = 0;
     var relojes = [], relojRaton = 0, bloqueoPantalla = null, vivo = true;
 
@@ -603,6 +639,7 @@
           '<div class="escenas"></div>' +
           (ensayo ? '<div class="gala-ensayo">ENSAYO<small>Votos inventados</small></div>' : '') +
         '</div>' +
+        '<div class="gala-cortinilla" aria-hidden="true"></div>' +
         '<div class="gala-barrido"></div>' +
         '<div class="gala-destello"></div>' +
         '<canvas class="gala-confeti"></canvas>' +
@@ -621,6 +658,7 @@
     barra = gala.querySelector('.gala-progreso i');
     elDestello = gala.querySelector('.gala-destello');
     elBarrido = gala.querySelector('.gala-barrido');
+    elCortinilla = gala.querySelector('.gala-cortinilla');
     btnSonido = gala.querySelector('[data-mando="sonido"]');
     // Fondo con material real (fotos y vídeo): js/escenografia.js. Sin él, la gala sigue igual.
     esceno = G.Escenografia ? G.Escenografia.montar(gala) : null;
@@ -701,13 +739,50 @@
       };
     }
 
+    function limpiarCortinilla() {
+      window.clearTimeout(relojCortinilla);
+      elCortinilla.className = 'gala-cortinilla';
+      elCortinilla.innerHTML = '';
+    }
+    // Acaba ya la transición en curso: la escena nueva queda puesta y a la vista.
+    function cortarTransicion() {
+      window.clearTimeout(relojTapa);
+      if (cambioPendiente) { cambioPendiente(); }
+      limpiarCortinilla();
+    }
+
+    // Devuelve a los cuántos ms debe empezar el contenido de la escena nueva.
     function montar(e, conSalida) {
       var es = escenas[e], el = document.createElement('div'), viejo = elEscena;
       var tipo = es.clase.split(' ')[0].replace('escena--', '');
+      var nombre = transicionDe(es), t = conSalida && viejo && nombre && !Anim.reducido() ? TRANSICIONES[nombre] : null;
+      function cambiarFondo() {
+        gala.setAttribute('data-escena', tipo + (/\bes-final\b/.test(es.clase) ? ' final' : ''));
+        if (esceno) { esceno.escena(tipo); }
+      }
       el.className = 'escena ' + es.clase;
-      gala.setAttribute('data-escena', tipo + (/\bes-final\b/.test(es.clase) ? ' final' : ''));
-      if (esceno) { esceno.escena(tipo); }
       el.innerHTML = es.html;
+      if (t) {
+        // La escena nueva espera invisible hasta que la cortinilla tapa la vieja;
+        // el fondo también cambia de encuadre a cubierto.
+        el.classList.add('entrando');
+        cambioPendiente = function () {
+          cambioPendiente = null;
+          if (viejo.parentNode) { viejo.parentNode.removeChild(viejo); }
+          el.classList.remove('entrando');
+          cambiarFondo();
+        };
+        relojTapa = window.setTimeout(cambioPendiente, t.tapa);
+        elCortinilla.innerHTML = t.piezas;
+        void elCortinilla.offsetWidth;
+        elCortinilla.className = 'gala-cortinilla activa cc-' + nombre;
+        relojCortinilla = window.setTimeout(limpiarCortinilla, t.fin);
+        capa.appendChild(el);
+        elEscena = el;
+        ctx = contexto(el);
+        return t.entra;
+      }
+      cambiarFondo();
       if (viejo) {
         if (conSalida && !Anim.reducido()) {
           viejo.classList.add('saliendo');
@@ -719,7 +794,7 @@
       capa.appendChild(el);
       elEscena = el;
       ctx = contexto(el);
-      return !!viejo && conSalida;
+      return viejo && conSalida ? 320 : 0;
     }
 
     function lanzar(paso, animado, base) {
@@ -742,6 +817,7 @@
     // Deja el paso actual terminado al instante.
     function completar() {
       var pendientes = cola.filter(function (i) { return !i.hecho; });
+      cortarTransicion();
       cola.forEach(function (i) { window.clearTimeout(i.reloj); });
       cola = []; protegido = false;
       Anim.terminar();
@@ -769,7 +845,7 @@
         Confeti.cortarLluvia();
         salida = montar(a.e, true);
         for (i = 0; i < a.p; i++) { lanzar(es.pasos[i], false); }
-        lanzar(es.pasos[a.p], true, salida ? 320 : 0);
+        lanzar(es.pasos[a.p], true, salida);
       } else {
         Confeti.parar();
         if (esceno) { esceno.pararOro(); }
@@ -865,6 +941,9 @@
         cola.forEach(function (i) { window.clearTimeout(i.reloj); });
         relojes.forEach(function (t) { window.clearTimeout(t); });
         window.clearTimeout(relojRaton);
+        window.clearTimeout(relojTapa);
+        window.clearTimeout(relojCortinilla);
+        cambioPendiente = null;
         cola = [];
         Anim.terminar();
         Sonido.cortar(0.15);
