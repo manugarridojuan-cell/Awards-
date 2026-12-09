@@ -241,10 +241,20 @@ animaciones del propio navegador.
 
 ## 6. Escenografía y créditos
 
-La gala se monta sobre un escenario de verdad: un proscenio dorado con telón
-de terciopelo que se abre al empezar y se cierra al final, humo y polvo de oro
-en movimiento, trofeo, sobres con sello de lacre y medallas. La papeleta y la
-sala de control llevan un fondo de terciopelo con focos.
+La gala se monta sobre un escenario de verdad, de líneas rectas y limpias: un
+proscenio negro con un filete de oro champán y columnas de luz, con un telón de
+terciopelo que se abre al empezar y se cierra al final, humo y polvo de oro en
+movimiento, trofeo, sobres con sello de lacre y medallas lisas. Los adornos de
+la pantalla son filetes rectos. La papeleta y la sala de control llevan un
+fondo de terciopelo con focos.
+
+Cada parte de la gala entra con su propia transición, hecha de paneles negros
+de corte recto y filetes de oro: los títulos centrados se abren como una
+rendija, los alineados a un lado entran con un barrido en ese sentido, el
+premio final se abre despacio en dos hojas, el podio se abre desde un marco en
+el centro, los candidatos caen en listones, el medallero pasa por filas y el
+cierre funde a negro antes de bajar el telón. Si tocas a media transición, se
+termina al instante.
 
 - La papeleta y la sala de control **no descargan** los vídeos ni las imágenes
   de la gala: solo su fondo (unos 250 KB).
@@ -262,7 +272,8 @@ Origen de cada recurso, con su resolución real (no hay nada reescalado):
 | Archivos de `medios/` | Origen | Resolución |
 | --- | --- | --- |
 | `escenario.jpg`, `telon.jpg`, `escenario-suave.jpg` | Generados con IA en Runway | 2720 × 1530 |
-| `trofeo.webp`, `sello.webp`, `medalla-*.webp`, `esquina.webp`, `divisor.webp`, `oro-cepillado.jpg`, `destello.jpg` | Generados con IA en Runway, recortados y reducidos a su tamaño de uso | Hasta 2400 px |
+| `medalla-oro.webp`, `medalla-plata.webp`, `medalla-bronce.webp` | Una medalla lisa generada con IA en Runway, recortada y teñida en plata y bronce | 256 × 256 |
+| `trofeo.webp`, `sello.webp`, `oro-cepillado.jpg`, `destello.jpg` | Generados con IA en Runway, recortados y reducidos a su tamaño de uso | Hasta 2400 px |
 | `telon-apertura-1080.mp4`, `telon-cierre-1080.mp4` | Vídeo generado con IA en Runway | 1920 × 1080 |
 | `ambiente-2160.mp4`, `ambiente-1080.mp4` | Pexels, vídeos 2297636 (humo) y 11945977 (polvo de oro), licencia Pexels | 3840 × 2160 y 1080p |
 | `oro-2160.mp4`, `oro-1080.mp4` | Pexels, vídeo 5561389 (polvo de oro), licencia Pexels | 3840 × 2160 y 1080p |
