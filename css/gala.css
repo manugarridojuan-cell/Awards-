@@ -423,6 +423,12 @@ html[data-vista="gala"] body {
 }
 .tit-titulo.tl-2 { font-size: calc(var(--u) * 150); }
 .tit-titulo.tl-3 { font-size: calc(var(--u) * 122); }
+/* Bodoni Moda es un 12 % más ancha que la serif de sistema para la que se
+   calibraron estos tamaños: se compensan para que cada título conserve sus
+   líneas, y si parte, que no deje una palabra sola. */
+.gala.fx-activa .tit-titulo { font-size: calc(var(--u) * 166); text-wrap: balance; }
+.gala.fx-activa .tit-titulo.tl-2 { font-size: calc(var(--u) * 134); }
+.gala.fx-activa .tit-titulo.tl-3 { font-size: calc(var(--u) * 109); }
 .tit-linea {
   width: calc(var(--u) * 240);
   height: calc(var(--u) * 3);
@@ -932,7 +938,7 @@ html[data-vista="gala"] body {
   border-bottom: calc(var(--u) * 1) solid rgba(241, 233, 214, .13);
 }
 .med-resto .med-fila:last-child { border-bottom: 0; }
-.med-resto .med-pos { width: calc(var(--u) * 56); font-size: calc(var(--u) * 34); color: var(--gris); }
+.med-resto .med-pos { width: calc(var(--u) * 56); font-size: calc(var(--u) * 34); font-weight: 600; color: var(--gris); }
 .med-resto .med-nombre { margin-left: calc(var(--u) * 20); font-size: calc(var(--u) * 40); }
 .med-resto .mm { margin-left: calc(var(--u) * 20); font-size: calc(var(--u) * 28); }
 .med-resto .mm i { width: calc(var(--u) * 22); height: calc(var(--u) * 22); margin-right: calc(var(--u) * 8); }

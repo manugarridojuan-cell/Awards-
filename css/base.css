@@ -138,6 +138,7 @@ button:focus-visible { outline: 2px solid var(--oro-claro); outline-offset: 3px;
   align-items: center;
   justify-content: center;
   font-family: var(--serif);
+  font-weight: 600;                     /* en pequeño, los filetes de Bodoni se pierden */
   font-size: calc(var(--m, 72px) * .36);
   line-height: 1;
   letter-spacing: .04em;
