@@ -11,10 +11,10 @@ html:not([data-vista]) body {
   background-repeat: no-repeat;
 }
 /* Terciopelo negro (Canva) bajo un velo oscuro, y arriba los focos del
-   escenario (Canva) que se funden con él. Solo imagen: no cambia nada más. */
+   escenario (Canva) que se funden con él. Solo imagen: no cambia nada más.
+   La gala no los descarga: solo la papeleta, la sala de control y los avisos. */
 html[data-vista="papeleta"] body,
-html[data-vista="control"] body,
-html:not([data-vista]) body {
+html[data-vista="control"] body {
   position: relative;
   background:
     linear-gradient(rgba(10, 9, 7, .8), rgba(10, 9, 7, .9)),
@@ -22,17 +22,37 @@ html:not([data-vista]) body {
     var(--fondo);
 }
 html[data-vista="papeleta"] body::before,
-html[data-vista="control"] body::before,
-html:not([data-vista]) body::before {
+html[data-vista="control"] body::before {
   content: '';
   position: absolute;
-  left: 0; top: 0; right: 0;
+  left: 50%; top: 0;
+  width: 100%;
+  max-width: 924px;                     /* el ancho de la foto a 520 px de alto */
   height: 520px;
+  transform: translateX(-50%);
   background: url("../medios/focos.jpg") 50% 0 / auto 100% no-repeat;
-  opacity: .42;
+  opacity: .38;
+  filter: sepia(.35) saturate(.9);      /* sin la dominante azul del destello */
   -webkit-mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, 0));
   mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, 0));
   pointer-events: none;
+}
+/* En pantallas más anchas que la foto, sus lados se funden con el terciopelo. */
+@media (min-width: 700px) {
+  html[data-vista="papeleta"] body::before,
+  html[data-vista="control"] body::before {
+    -webkit-mask-image: radial-gradient(50% 100% at 50% 0, #000 55%, rgba(0, 0, 0, 0));
+    mask-image: radial-gradient(50% 100% at 50% 0, #000 55%, rgba(0, 0, 0, 0));
+  }
+}
+/* Los avisos (sin vista) llevan solo el terciopelo; regla aparte para que un
+   navegador sin :has() no descarte las de arriba. */
+html:not([data-vista]) body:has(.aviso) {
+  position: relative;
+  background:
+    linear-gradient(rgba(10, 9, 7, .8), rgba(10, 9, 7, .9)),
+    url("../medios/terciopelo.jpg") 50% 0 / cover no-repeat,
+    var(--fondo);
 }
 #app { position: relative; }
 
