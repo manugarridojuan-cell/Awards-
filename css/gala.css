@@ -405,7 +405,7 @@ html[data-vista="gala"] body {
 @keyframes cc-columna {
   0%   { transform: translateY(-101%); animation-timing-function: cubic-bezier(.55, 0, .85, .4); }
   27%  { transform: translateY(0); }
-  45%  { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  52%  { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
   100% { transform: translateY(101%); }
 }
 
@@ -419,7 +419,7 @@ html[data-vista="gala"] body {
 @keyframes cc-fila {
   0%   { transform: translateX(101%); animation-timing-function: cubic-bezier(.55, 0, .85, .4); }
   26%  { transform: translateX(0); }
-  44%  { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  49%  { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
   100% { transform: translateX(-101%); }
 }
 
@@ -439,7 +439,6 @@ html[data-vista="gala"] body {
   85%  { transform: scaleX(0); opacity: 0; }
   100% { transform: scaleX(0); opacity: 0; }
 }
-.escena.entrando { opacity: 0; }
 
 /* ---------- Escenario ----------------------------------------------------- */
 
@@ -509,6 +508,14 @@ html[data-vista="gala"] body {
 }
 .escena.fundido { animation: escena-fundido .3s ease backwards; }
 @keyframes escena-fundido { from { opacity: 0; } }
+/* El cambio de escena va en el mismo reloj que la cortinilla: arrancan en el
+   mismo fotograma, así que la vieja desaparece y la nueva aparece justo cuando
+   todo está tapado, aunque el dispositivo vaya lento. --tapa lo pone gala.js.
+   Va después de .fundido para mandar sobre él. */
+.escena.tapandose { animation: cc-se-va var(--tapa, 400ms) steps(1, end) forwards; pointer-events: none; }
+.escena.entrando { animation: cc-llega var(--tapa, 400ms) steps(1, end) both; }
+@keyframes cc-se-va { to { opacity: 0; } }
+@keyframes cc-llega { from { opacity: 0; } to { opacity: 1; } }
 
 .gala .oculto { visibility: hidden; }
 
@@ -1291,6 +1298,7 @@ html[data-vista="gala"] body {
   .gala-destello.activo, .gala-barrido.activo { animation: none; }
   .escena.saliendo { transition: none; }
   .gala-cortinilla { display: none; }
+  .escena.entrando, .escena.tapandose { animation: none; }
   .sobre-solapa, .sobre-carta, .sobre-sello, .gala-progreso i { transition: none; }
   .fx-plano, .fx-sombra, .fx-cortina { transition: none; }
   .fx-video { display: none; }

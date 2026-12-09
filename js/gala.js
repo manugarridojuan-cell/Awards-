@@ -556,17 +556,18 @@
   /* ---------- Transiciones entre escenas ------------------------------------
      Cada parte de la gala entra a su manera, con paneles negros de corte recto
      y filetes de oro (css/gala.css, «Transiciones»). Tiempos en ms: a los
-     «tapa» la escena vieja ya está tapada y se cambia por la nueva; a los
-     «entra» empieza su contenido; a los «fin» se retira la capa. */
+     «tapa» la cortinilla ya lo cubre todo y una animación CSS, que arranca en
+     el mismo fotograma que ella, cambia la escena vieja por la nueva; a los
+     «entra» empieza el contenido; a los «fin» se retira la capa. */
   var TRANSICIONES = {
-    rendija:       { tapa: 440, entra: 520, fin: 1250, piezas: '<i class="cp cp-n"></i><i class="cp cp-s"></i><i class="cf cf-h"></i>' },
-    barrido:       { tapa: 480, entra: 560, fin: 1150, piezas: '<i class="cp cp-x"></i>' },
-    'barrido-inv': { tapa: 480, entra: 560, fin: 1150, piezas: '<i class="cp cp-x"></i>' },
-    final:         { tapa: 600, entra: 1350, fin: 2300, piezas: '<i class="cp cp-o"></i><i class="cp cp-e"></i><i class="cf cf-v"></i>' },
-    marco:         { tapa: 480, entra: 560, fin: 1300, piezas: '<i class="cp cp-n"></i><i class="cp cp-s"></i><i class="cp cp-o"></i><i class="cp cp-e"></i><i class="cf cf-marco"></i>' },
-    columnas:      { tapa: 560, entra: 640, fin: 1350, piezas: listones('cp-col', 8, 30) },
-    filas:         { tapa: 560, entra: 640, fin: 1400, piezas: listones('cp-fila', 6, 35) },
-    cierre:        { tapa: 510, entra: 510, fin: 1500, piezas: '<i class="cp cp-velo"></i><i class="cf cf-h"></i>' }
+    rendija:       { tapa: 400, entra: 500, fin: 1350, piezas: '<i class="cp cp-n"></i><i class="cp cp-s"></i><i class="cf cf-h"></i>' },
+    barrido:       { tapa: 440, entra: 480, fin: 1250, piezas: '<i class="cp cp-x"></i>' },
+    'barrido-inv': { tapa: 440, entra: 480, fin: 1250, piezas: '<i class="cp cp-x"></i>' },
+    final:         { tapa: 560, entra: 1150, fin: 2400, piezas: '<i class="cp cp-o"></i><i class="cp cp-e"></i><i class="cf cf-v"></i>' },
+    marco:         { tapa: 440, entra: 440, fin: 1400, piezas: '<i class="cp cp-n"></i><i class="cp cp-s"></i><i class="cp cp-o"></i><i class="cp cp-e"></i><i class="cf cf-marco"></i>' },
+    columnas:      { tapa: 530, entra: 530, fin: 1420, piezas: listones('cp-col', 8, 30) },
+    filas:         { tapa: 500, entra: 500, fin: 1450, piezas: listones('cp-fila', 6, 35) },
+    cierre:        { tapa: 470, entra: 470, fin: 1600, piezas: '<i class="cp cp-velo"></i><i class="cf cf-h"></i>' }
   };
   // n listones que entran uno tras otro, con «paso» ms entre cada uno.
   function listones(clase, n, paso) {
@@ -763,16 +764,28 @@
       el.className = 'escena ' + es.clase;
       el.innerHTML = es.html;
       if (t) {
-        // La escena nueva espera invisible hasta que la cortinilla tapa la vieja;
-        // el fondo también cambia de encuadre a cubierto.
+        // La escena nueva espera invisible y la vieja sigue a la vista hasta que
+        // la cortinilla lo tapa todo: lo hace el CSS (.entrando y .tapandose),
+        // que va en el mismo reloj que la cortinilla aunque el móvil vaya lento.
+        // Al acabar ese cambio se quita la escena vieja y el fondo cambia de
+        // encuadre, aún a cubierto. Si el aviso no llegase, lo hace el reloj.
+        el.style.setProperty('--tapa', t.tapa + 'ms');
+        viejo.style.setProperty('--tapa', t.tapa + 'ms');
         el.classList.add('entrando');
+        viejo.classList.remove('fundido');
+        viejo.classList.add('tapandose');
+        var alLlegar = function (ev) {
+          if (ev.target === el && ev.animationName === 'cc-llega' && cambioPendiente) { cambioPendiente(); }
+        };
+        el.addEventListener('animationend', alLlegar);
         cambioPendiente = function () {
           cambioPendiente = null;
+          el.removeEventListener('animationend', alLlegar);
           if (viejo.parentNode) { viejo.parentNode.removeChild(viejo); }
           el.classList.remove('entrando');
           cambiarFondo();
         };
-        relojTapa = window.setTimeout(cambioPendiente, t.tapa);
+        relojTapa = window.setTimeout(cambioPendiente, t.fin);
         elCortinilla.innerHTML = t.piezas;
         void elCortinilla.offsetWidth;
         elCortinilla.className = 'gala-cortinilla activa cc-' + nombre;
