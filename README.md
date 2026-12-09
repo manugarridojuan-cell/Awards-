@@ -250,8 +250,9 @@ sala de control llevan un fondo de terciopelo con focos.
   de la gala: solo su fondo (unos 250 KB).
 - La gala descarga entre 20 y 30 MB la primera vez (los vídeos). Ábrela un rato
   antes con la misma conexión y quedará lista.
-- En pantallas grandes (tele 4K o un portátil conectado a una) los vídeos de
-  ambiente y de polvo de oro van en 4K; en el iPhone, en 1080p.
+- En pantallas de alta resolución (una tele 4K o un portátil con pantalla
+  retina) los vídeos de ambiente y de polvo de oro van en 4K; en el iPhone, en
+  1080p.
 - Si el iPhone tiene activado **Ajustes → Accesibilidad → Movimiento → Reducir
   movimiento**, la gala va sin vídeos, con el escenario quieto. Funciona igual.
 - Si un vídeo no carga, el telón se abre y se cierra con un fundido.

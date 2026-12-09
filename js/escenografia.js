@@ -29,10 +29,12 @@
       return !!(v.canPlayType && v.canPlayType('video/mp4; codecs="hvc1"'));
     } catch (e) { return false; }
   }
-  // Pantalla de 2400 píxeles reales o más (tele 4K, portátil o móvil con mucha densidad).
+  // Pantalla grande de 2400 píxeles reales o más (tele 4K o portátil con
+  // pantalla de alta densidad). Un móvil (lado corto < 600) va en 1080p.
   function pantallaGrande() {
     var d = window.devicePixelRatio || 1, s = window.screen || {};
-    return Math.max(s.width || 0, s.height || 0) * d >= 2400;
+    var ancho = s.width || 0, alto = s.height || 0;
+    return Math.max(ancho, alto) * d >= 2400 && Math.min(ancho, alto) >= 600;
   }
 
   function video(clase, bucle) {
