@@ -57,6 +57,18 @@
 
   function nada() { /* sin efecto */ }
 
+  // Si la descarga de un vídeo se atasca más de un segundo, deja de verse
+  // (se funde) en vez de quedarse congelado encima del escenario. Al seguir,
+  // su aviso de 'playing' lo vuelve a mostrar.
+  function vigilar(v) {
+    var reloj = 0;
+    v.addEventListener('waiting', function () {
+      window.clearTimeout(reloj);
+      reloj = window.setTimeout(function () { v.classList.remove('ver'); }, 1200);
+    });
+    v.addEventListener('playing', function () { window.clearTimeout(reloj); });
+  }
+
   function jugar(v) {
     var p;
     try { p = v.play(); } catch (e) { return { then: function (a, b) { if (b) { b(e); } } }; }
@@ -88,6 +100,8 @@
       ambiente.src = RUTA + 'ambiente' + sufijo;
       oro.addEventListener('playing', function () { if (oroPedido) { oro.classList.add('ver'); } });
       oro.addEventListener('ended', function () { oroPedido = false; oro.classList.remove('ver'); });
+      vigilar(ambiente);
+      vigilar(oro);
       oro.src = RUTA + 'oro' + sufijo;
       // El polvo de oro va por encima del escenario y por debajo del destello y el confeti.
       gala.insertBefore(oro, gala.querySelector('.gala-barrido'));
@@ -145,10 +159,12 @@
       // El primer fotograma del vídeo es la foto que ya se ve: el corte no se nota.
       // Desde ese momento la foto fija cambia por debajo, tapada por el vídeo.
       cortina.onplaying = function () {
-        if (t !== turno || empezado) { return; }
-        empezado = true;
+        if (t !== turno) { return; }
+        // Vigilante: lo que le queda al vídeo y dos segundos de margen.
         window.clearTimeout(reloj);
-        reloj = window.setTimeout(acabar, ((cortina.duration || 6) + 2) * 1000);
+        reloj = window.setTimeout(acabar, ((cortina.duration || 6) - (cortina.currentTime || 0) + 2) * 1000);
+        if (empezado) { return; }
+        empezado = true;
         function mostrar() {
           if (t !== turno || !enUso) { return; }
           if (destino === 'cerrado') {
@@ -175,6 +191,12 @@
         cortina.classList.remove('ver');            // se funde con la foto fija, que es su último fotograma
       };
       cortina.onerror = function () { if (empezado) { acabar(); } else { fallo(); } };
+      // Atascado a medias: si en segundo y medio no sigue, se retira.
+      cortina.onwaiting = function () {
+        if (t !== turno || !empezado) { return; }
+        window.clearTimeout(reloj);
+        reloj = window.setTimeout(acabar, 1500);
+      };
       reloj = window.setTimeout(fallo, ESPERA_VIDEO);
       jugar(cortina).then(nada, fallo);
     }
@@ -231,7 +253,7 @@
         turno++;
         [cortina, ambiente, oro].forEach(function (v) {
           if (!v) { return; }
-          v.onplaying = v.onended = v.onerror = null;
+          v.onplaying = v.onended = v.onerror = v.onwaiting = null;
           try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* ya liberado */ }
         });
       }
