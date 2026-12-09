@@ -20,7 +20,7 @@
   var APERTURA = 'telon-apertura-1080.mp4', CIERRE = 'telon-cierre-1080.mp4';
   var ESPERA_VIDEO = 1800;   // ms: si el telón no arranca en este tiempo, se funde sin vídeo
   // Fotos y piezas que usa el CSS de la gala: se piden ya para que estén al llegar su escena.
-  var IMAGENES = ['escenario.jpg', 'escenario-suave.jpg', 'telon.jpg', 'oro-cepillado.jpg', 'esquina.webp', 'divisor.webp',
+  var IMAGENES = ['escenario.jpg', 'escenario-suave.jpg', 'telon.jpg', 'oro-cepillado.jpg',
     'destello.jpg', 'trofeo.webp', 'sello.webp', 'medalla-oro.webp', 'medalla-plata.webp', 'medalla-bronce.webp'];
 
   function admiteHevc() {
