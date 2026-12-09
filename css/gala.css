@@ -281,6 +281,9 @@ html[data-vista="gala"] body {
 .marco i:nth-child(2) { right: 0; top: 0; transform: scaleX(-1); }
 .marco i:nth-child(3) { left: 0; bottom: 0; transform: scaleY(-1); }
 .marco i:nth-child(4) { right: 0; bottom: 0; transform: scale(-1, -1); }
+/* Los mandos quedan delante de la esquina de arriba a la derecha: se apaga
+   para que no compita con los iconos. */
+.marco i:nth-child(2) { opacity: .4; }
 
 .escenas, .escena {
   position: absolute;
@@ -743,6 +746,7 @@ html[data-vista="gala"] body {
   filter: drop-shadow(0 0 calc(var(--u) * 30) rgba(244, 221, 140, .7));
 }
 /* Con la escenografía, el emblema dibujado deja paso al trofeo fotografiado. */
+.gala.fx-activa .telon-emblema,
 .gala.fx-activa .ap-emblema,
 .gala.fx-activa .cierre-emblema,
 .gala.fx-activa .tit-emblema,
@@ -750,6 +754,7 @@ html[data-vista="gala"] body {
   background: url("../medios/trofeo.webp") 50% 100% / contain no-repeat;
   filter: drop-shadow(0 calc(var(--u) * 24) calc(var(--u) * 40) rgba(0, 0, 0, .75)) drop-shadow(0 0 calc(var(--u) * 60) rgba(212, 175, 55, .22));
 }
+.gala.fx-activa .telon-emblema .emblema,
 .gala.fx-activa .ap-emblema .emblema,
 .gala.fx-activa .cierre-emblema .emblema,
 .gala.fx-activa .tit-emblema .emblema,
@@ -757,6 +762,17 @@ html[data-vista="gala"] body {
 .gala.fx-activa .tit-emblema { width: calc(var(--u) * 150); height: calc(var(--u) * 170); margin-bottom: calc(var(--u) * 16); }
 .gala.fx-activa .ap-emblema { width: calc(var(--u) * 236); height: calc(var(--u) * 268); margin-bottom: calc(var(--u) * 10); }
 .gala.fx-activa .cierre-emblema { width: calc(var(--u) * 210); height: calc(var(--u) * 238); margin-bottom: calc(var(--u) * 22); }
+.gala.fx-activa .telon-emblema { width: calc(var(--u) * 168); height: calc(var(--u) * 191); margin-bottom: calc(var(--u) * 30); opacity: 1; }
+/* En el telón, la apertura y el cierre el trofeo cae sobre el remate dorado
+   del proscenio: un halo oscuro pegado a su silueta lo despega del fondo. */
+.gala.fx-activa .telon-emblema,
+.gala.fx-activa .ap-emblema,
+.gala.fx-activa .cierre-emblema {
+  filter:
+    drop-shadow(0 0 calc(var(--u) * 18) rgba(6, 5, 3, .92))
+    drop-shadow(0 calc(var(--u) * 24) calc(var(--u) * 46) rgba(0, 0, 0, .8))
+    drop-shadow(0 0 calc(var(--u) * 70) rgba(212, 175, 55, .2));
+}
 .gala.fx-activa .ganador-trofeo { width: calc(var(--u) * 132); height: calc(var(--u) * 150); margin-bottom: calc(var(--u) * 10); }
 .es-final .puesto--1 { --m: calc(var(--u) * 300); --fn: calc(var(--u) * 116); }
 .es-final .puesto--1 .puesto-etq { margin-bottom: calc(var(--u) * 22); }
