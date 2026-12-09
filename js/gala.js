@@ -772,6 +772,7 @@
         lanzar(es.pasos[a.p], true, salida ? 320 : 0);
       } else {
         Confeti.parar();
+        if (esceno) { esceno.pararOro(); }
         montar(a.e, false);
         for (i = 0; i <= a.p; i++) { lanzar(es.pasos[i], false); }
         elEscena.classList.add('fundido');

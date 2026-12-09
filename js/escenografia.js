@@ -115,7 +115,7 @@
       turno++;
       enUso = false;
       if (!cortina) { return; }
-      cortina.classList.remove('ver');
+      cortina.classList.remove('ver', 'fundir');
       try { cortina.pause(); } catch (e) { /* ya parado */ }
     }
 
@@ -127,8 +127,14 @@
         pararCortina();
         gala.setAttribute('data-telon', destino);   // fundido suave entre las dos fotos
       }
+      // Si el vídeo se atasca o se corta a medias, se retira fundiéndose con la foto fija.
+      function acabar() {
+        if (t !== turno || !enUso) { return; }
+        pararCortina();
+        gala.setAttribute('data-telon', destino);
+      }
       enUso = true;
-      cortina.classList.remove('ver');
+      cortina.classList.remove('ver', 'fundir');
       if (cortina.getAttribute('data-fuente') !== nombre) {
         cortina.setAttribute('data-fuente', nombre);
         cortina.src = RUTA + nombre;
@@ -140,8 +146,20 @@
         if (t !== turno || empezado) { return; }
         empezado = true;
         window.clearTimeout(reloj);
+        reloj = window.setTimeout(acabar, ((cortina.duration || 6) + 2) * 1000);
         function mostrar() {
           if (t !== turno || !enUso) { return; }
+          if (destino === 'cerrado') {
+            // En el cierre la cámara aún vuelve del medallero (ampliada y
+            // desenfocada): el vídeo entra fundiéndose y la foto cambia después.
+            cortina.classList.add('fundir', 'ver');
+            window.setTimeout(function () {
+              if (t !== turno || !enUso) { return; }
+              cortina.classList.remove('fundir');
+              alInstante(destino);
+            }, 600);
+            return;
+          }
           cortina.classList.add('ver');
           alInstante(destino);
         }
@@ -149,11 +167,12 @@
       };
       cortina.onended = function () {
         if (t !== turno) { return; }
+        window.clearTimeout(reloj);
         enUso = false;
         if (!cortina.classList.contains('ver')) { gala.setAttribute('data-telon', destino); }
         cortina.classList.remove('ver');            // se funde con la foto fija, que es su último fotograma
       };
-      cortina.onerror = fallo;
+      cortina.onerror = function () { if (empezado) { acabar(); } else { fallo(); } };
       reloj = window.setTimeout(fallo, ESPERA_VIDEO);
       jugar(cortina).then(nada, fallo);
     }
@@ -173,6 +192,13 @@
         if (accion === 'cerrado' || !animado) { pararCortina(); alInstante(destino); return; }
         if (!cortina) { pararCortina(); gala.setAttribute('data-telon', destino); return; }
         moverTelon(accion === 'abrir' ? APERTURA : CIERRE, destino);
+      },
+      // Al retroceder: la nube de oro del paso deshecho se retira.
+      pararOro: function () {
+        if (!oro) { return; }
+        oroPedido = false;
+        oro.classList.remove('ver');
+        try { oro.pause(); oro.currentTime = 0; } catch (e) { /* aún sin datos */ }
       },
       // Nube de polvo de oro (solo cuando se ve en directo).
       oro: function () {

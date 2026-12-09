@@ -144,6 +144,7 @@ html[data-vista="gala"] body {
    ve) y se va fundiendo al acabar sobre la foto que es su último fotograma. */
 .fx-cortina { transition: opacity .9s ease; }
 .fx-cortina.ver { opacity: 1; transition: none; }
+.fx-cortina.ver.fundir { transition: opacity .6s ease; }
 .fx-fondo.al-instante .fx-plano { transition: none; }
 
 /* Velo que oscurece el escenario según la escena, para que se lea todo. */
